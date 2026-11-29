@@ -1,66 +1,20 @@
 <?php
-
 namespace App\Http\Requests;
-
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
-
 class UpdateMahasiswaRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
+    public function authorize(): bool { return true; }
     public function rules(): array
     {
-        $mahasiswa = $this->route('mahasiswa');
-        $id = $mahasiswa instanceof \App\Models\Mahasiswa
-            ? $mahasiswa->id
-            : $mahasiswa;
-
+        $id = $this->route('mahasiswa')->id;
         return [
-            'program_studi_id' => [
-                'sometimes',
-                'required',
-                'integer',
-                'exists:program_studis,id',
-            ],
-            'nim' => [
-                'sometimes',
-                'required',
-                'string',
-                'max:20',
-                Rule::unique('mahasiswas', 'nim')->ignore($id),
-            ],
-            'nama' => [
-                'sometimes',
-                'required',
-                'string',
-                'max:100',
-            ],
-            'email' => [
-                'sometimes',
-                'required',
-                'email',
-                'max:100',
-                Rule::unique('mahasiswas', 'email')->ignore($id),
-            ],
-            'angkatan' => [
-                'sometimes',
-                'required',
-                'integer',
-                'between:2000,2100',
-            ],
-            'ipk' => [
-                'sometimes',
-                'numeric',
-                'between:0,4',
-            ],
-            'aktif' => [
-                'sometimes',
-                'boolean',
-            ],
+            'program_studi_id' => ['sometimes', 'integer', 'exists:program_studis,id'],
+            'nim' => ['sometimes', 'string', 'max:20', 'unique:mahasiswas,nim,' . $id],
+            'nama' => ['sometimes', 'string', 'max:100'],
+            'email' => ['sometimes', 'email', 'max:100', 'unique:mahasiswas,email,' . $id],
+            'angkatan' => ['sometimes', 'integer', 'min:2000', 'max:2100'],
+            'ipk' => ['sometimes', 'numeric', 'min:0', 'max:4'],
+            'aktif' => ['sometimes', 'boolean'],
         ];
     }
 }

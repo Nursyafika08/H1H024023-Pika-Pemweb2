@@ -2,14 +2,22 @@
 
 use App\Http\Controllers\Api\MahasiswaController;
 use App\Http\Controllers\Api\MatakuliahController;
-use App\Http\Controllers\Api\ProgramStudiMahasiswaController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Models\ProgramStudi;
+use App\Http\Resources\MahasiswaResource;
+
+Route::get('/program-studi/{programStudi}/mahasiswa', function (ProgramStudi $programStudi) {
+    return MahasiswaResource::collection(
+        $programStudi->mahasiswa()->with('programStudi')->paginate(10)
+    );
+});
 
 Route::get('/status', function () {
     return response()->json([
-        'status' => 'success',
-        'message' => 'API Laravel berjalan.',
+        'sukses' => true,
+        'pesan' => 'API Pemweb II aktif',
+        'waktu' => now()->toIso8601String(),
     ]);
 });
 

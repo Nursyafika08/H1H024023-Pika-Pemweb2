@@ -9,14 +9,14 @@ class MahasiswaResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        return [
+        $data = [
             'id' => $this->id,
             'program_studi_id' => $this->program_studi_id,
             'nim' => $this->nim,
             'nama' => $this->nama,
             'email' => $this->email,
             'angkatan' => $this->angkatan,
-            'ipk' => $this->ipk,
+            'ipk' => (float) $this->ipk,
             'aktif' => $this->aktif,
 
             'program_studi' => $this->whenLoaded(
@@ -32,5 +32,14 @@ class MahasiswaResource extends JsonResource
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
+
+        if ($request->filled('fields')) {
+            $data = array_intersect_key(
+                $data,
+                array_flip(explode(',', $request->query('fields')))
+            );
+        }
+
+        return $data;
     }
 }

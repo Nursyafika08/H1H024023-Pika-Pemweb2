@@ -1,10 +1,7 @@
 <?php
-
 namespace App\Http\Resources;
-
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-
 class MatakuliahResource extends JsonResource
 {
     public function toArray(Request $request): array
@@ -15,8 +12,6 @@ class MatakuliahResource extends JsonResource
             'nama' => $this->nama,
             'sks' => $this->sks,
             'semester' => $this->semester,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
         ];
     }
 }
