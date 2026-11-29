@@ -38,14 +38,14 @@ class Mahasiswa extends Model
     }
 
     public function mataKuliah(): BelongsToMany
-{
-    return $this->belongsToMany(
-        MataKuliah::class,
-        'mahasiswa_matakuliah',
-        'mahasiswa_id',
-        'mata_kuliah_id'
-    )
-        ->withPivot('nilai')
-        ->withTimestamps();
+    {
+        return $this->belongsToMany(
+            MataKuliah::class,
+            'mahasiswa_matakuliah',
+            'mahasiswa_id',
+            'matakuliah_id'
+        )
+            ->withPivot('nilai')
+            ->withTimestamps();
     }
 }

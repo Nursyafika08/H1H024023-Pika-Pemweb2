@@ -5,6 +5,9 @@ namespace Database\Seeders;
 use App\Models\Mahasiswa;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Database\Seeders\ProgramStudiSeeder;
+use Database\Seeders\MataKuliahSeeder;
+use Database\Seeders\MahasiswaMatakuliahSeeder;
 
 class DatabaseSeeder extends Seeder
 {
