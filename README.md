@@ -1,6 +1,6 @@
 # Tugas Praktikum Pemrograman Web II
 
-Repositori ini berisi seluruh tugas Praktikum Pemrograman Web II, Program Studi Teknik Komputer, Fakultas Teknik, Universitas Jenderal Soedirman.
+
 
 | | |
 |---|---|
