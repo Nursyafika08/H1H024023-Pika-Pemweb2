@@ -8,9 +8,10 @@
 
 | Folder | Isi | Modul |
 |---|---|---|
-| `latihan-laravel/` | Proyek Laravel 13 | 1 - 5 |
+| `latihan-laravel/` | Proyek Laravel 13 | 1 - 5, 9 (CORS) |
 | `latihan-fiber/` | Proyek awal Fiber v3 | 1 |
-| `latihan-fiber-api/` | REST API Fiber v3 + GORM | 6 - 7 |
+| `latihan-fiber-api/` | REST API Fiber v3 + GORM | 6 - 8, 9 (CORS) |
+| `frontend-pemweb2/` | Frontend React + Vite | 9 |
 
 ## Daftar Modul
 
@@ -23,12 +24,16 @@
 | 5 | Autentikasi dan Otorisasi API dengan Sanctum | Selesai |
 | 6 | Fondasi Go dan Fiber v3 | Selesai |
 | 7 | RESTful API CRUD dengan Fiber v3 dan GORM | Selesai |
+| 8 | Validasi, JWT, dan Penanganan Galat Terstruktur pada Fiber | Selesai |
+| 9 | Integrasi Backend dan Frontend | Selesai |
 
 ## Teknologi
 
 **Laravel:** PHP 8.5, Laravel 13, Sanctum, SQLite, Blade, Bootstrap 5.3.3
 
-**Fiber:** Go, Fiber v3, GORM, MySQL
+**Fiber:** Go, Fiber v3, GORM, MySQL, validator v10, JWT (golang-jwt v5), bcrypt
+
+**Frontend:** React, Vite 5, Axios, React Router
 
 ## Cara Menjalankan
 
@@ -54,6 +59,8 @@ DB_PORT=3306
 DB_NAME=pemweb2_fiber
 DB_USER=root
 DB_PASS=
+JWT_SECRET=isi-dengan-kunci-acak-yang-panjang
+JWT_TTL_MENIT=120
 ```
 
 ```bash
@@ -61,6 +68,26 @@ cd latihan-fiber-api
 go mod tidy
 go run ./cmd/api
 ```
+
+### Frontend (`http://localhost:5173`)
+
+Buat file `frontend-pemweb2/.env`:
+
+```env
+VITE_API_LARAVEL=http://127.0.0.1:8000/api
+VITE_API_FIBER=http://localhost:3000/api
+VITE_BACKEND=laravel
+```
+
+Ganti `VITE_BACKEND` menjadi `fiber` untuk memakai backend Fiber, lalu jalankan ulang `npm run dev`.
+
+```bash
+cd frontend-pemweb2
+npm install
+npm run dev -- --port 5173 --strictPort
+```
+
+Port 5173 wajib karena itu origin yang diizinkan CORS pada kedua backend.
 
 ## Ringkasan Modul
 
@@ -131,5 +158,36 @@ go run ./cmd/api
 | GET, POST | `/api/matakuliah` | Daftar dan tambah |
 | GET, PUT, DELETE | `/api/matakuliah/{id}` | Detail, ubah, hapus |
 | GET | `/api/program-studi` | Jumlah mahasiswa per prodi |
+
+</details>
+
+<details>
+<summary><b>Modul 8 - Validasi, JWT, dan Galat Terstruktur (Fiber)</b></summary>
+
+- Validasi DTO dengan `validator/v10`, galat 422 berbahasa Indonesia
+- Hash kata sandi dengan bcrypt, token JWT HS256 (klaim `sub`, `peran`, `iss`, `iat`, `exp`)
+- Middleware `Autentikasi` dan `HanyaPeran`, format galat seragam
+- Tugas: endpoint segarkan token, validasi kustom NIM, daftar hitam token untuk logout, perbandingan autentikasi Modul 5 dan 8
+
+| Method | Endpoint | Akses |
+|---|---|---|
+| POST | `/api/auth/registrasi` | Publik |
+| POST | `/api/auth/login` | Publik |
+| GET | `/api/auth/profil` | Token |
+| POST | `/api/auth/segarkan` | Token |
+| POST | `/api/auth/logout` | Token |
+| POST, PUT | `/api/mahasiswa` | Admin, dosen |
+| DELETE | `/api/mahasiswa/{id}` | Admin |
+
+</details>
+
+<details>
+<summary><b>Modul 9 - Integrasi Backend dan Frontend</b></summary>
+
+- Konfigurasi CORS pada Laravel (`config/cors.php`) dan Fiber (middleware `cors`)
+- Frontend React + Vite dengan klien Axios dan interceptor (token Bearer, penanganan 401)
+- Halaman login, daftar mahasiswa (pencarian dan paginasi), dan proteksi rute
+- Pengamatan preflight CORS lewat `curl`
+- Tugas: formulir tambah mahasiswa, tombol hapus dengan konfirmasi, lapisan abstraksi backend (`VITE_BACKEND`), usulan kontrak API tunggal
 
 </details>
