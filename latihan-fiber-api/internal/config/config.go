@@ -1,17 +1,27 @@
 package config
 
 import (
-	"github.com/joho/godotenv"
 	"os"
+	"strconv"
+
+	"github.com/joho/godotenv"
 )
 
 type Konfigurasi struct {
 	NamaAplikasi, Port, Lingkungan          string
 	DbHost, DbPort, DbNama, DbUser, DbSandi string
+	JwtSecret                               string
+	JwtTtlMenit                             int
 }
 
 func Muat() Konfigurasi {
 	godotenv.Load()
+
+	ttl, err := strconv.Atoi(ambil("JWT_TTL_MENIT", "120"))
+	if err != nil {
+		ttl = 120
+	}
+
 	return Konfigurasi{
 		NamaAplikasi: ambil("APP_NAME", "Fiber API"),
 		Port:         ambil("APP_PORT", "3000"),
@@ -20,9 +30,12 @@ func Muat() Konfigurasi {
 		DbPort:       ambil("DB_PORT", "3306"),
 		DbNama:       ambil("DB_NAME", "pemweb2_fiber"),
 		DbUser:       ambil("DB_USER", "root"),
-		DbSandi:      ambil("DB_PASS", ""),
+		DbSandi:      ambil("DB_PASS", "123456"),
+		JwtSecret:    ambil("JWT_SECRET", "rahasia-bawaan"),
+		JwtTtlMenit:  ttl,
 	}
 }
+
 func ambil(kunci string, bawaan string) string {
 	nilai := os.Getenv(kunci)
 	if nilai == "" {

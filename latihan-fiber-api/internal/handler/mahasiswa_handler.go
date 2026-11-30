@@ -2,11 +2,13 @@ package handler
 
 import (
 	"errors"
+	"strconv"
+
 	"github.com/gofiber/fiber/v3"
 	"gorm.io/gorm"
 	"latihan-fiber-api/internal/model"
 	"latihan-fiber-api/internal/repository"
-	"strconv"
+	"latihan-fiber-api/internal/validasi"
 )
 
 func DaftarMahasiswa(c fiber.Ctx) error {
@@ -26,6 +28,7 @@ func DaftarMahasiswa(c fiber.Ctx) error {
 	totalHalaman := (int(total) + per - 1) / per
 	return c.JSON(fiber.Map{"sukses": true, "data": daftar, "meta": fiber.Map{"halaman": halaman, "per_halaman": per, "total": total, "total_halaman": totalHalaman}})
 }
+
 func cariMahasiswa(c fiber.Ctx) (model.Mahasiswa, error) {
 	id, err := strconv.Atoi(c.Params("id"))
 	if err != nil {
@@ -40,6 +43,7 @@ func cariMahasiswa(c fiber.Ctx) (model.Mahasiswa, error) {
 	}
 	return m, nil
 }
+
 func DetailMahasiswa(c fiber.Ctx) error {
 	m, err := cariMahasiswa(c)
 	if err != nil {
@@ -47,10 +51,19 @@ func DetailMahasiswa(c fiber.Ctx) error {
 	}
 	return c.JSON(fiber.Map{"sukses": true, "data": m})
 }
+
 func BuatMahasiswa(c fiber.Ctx) error {
 	var p PermintaanMahasiswa
 	if err := c.Bind().Body(&p); err != nil {
 		return fiber.NewError(400, "Format body tidak valid")
+	}
+	galat := validasi.Periksa(p)
+	if galat != nil {
+		return c.Status(fiber.StatusUnprocessableEntity).JSON(fiber.Map{
+			"sukses": false,
+			"pesan":  "Data yang dikirim tidak valid",
+			"galat":  galat,
+		})
 	}
 	aktif := true
 	if p.Aktif != nil {
@@ -62,6 +75,7 @@ func BuatMahasiswa(c fiber.Ctx) error {
 	}
 	return c.Status(201).JSON(fiber.Map{"sukses": true, "pesan": "Data mahasiswa berhasil dibuat", "data": m})
 }
+
 func PerbaruiMahasiswa(c fiber.Ctx) error {
 	m, err := cariMahasiswa(c)
 	if err != nil {
@@ -95,6 +109,7 @@ func PerbaruiMahasiswa(c fiber.Ctx) error {
 	}
 	return c.JSON(fiber.Map{"sukses": true, "pesan": "Data mahasiswa berhasil diperbarui", "data": m})
 }
+
 func HapusMahasiswa(c fiber.Ctx) error {
 	m, err := cariMahasiswa(c)
 	if err != nil {
